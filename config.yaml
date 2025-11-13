@@ -1,0 +1,4 @@
+﻿# ImageMatch 配置文件示例
+svn_url: "https://svn.example.com/repo/gallery"
+gallery_path: "./gallery/"
+feature_store_path: "./feature_store/features.pkl"

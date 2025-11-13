@@ -1,0 +1,7 @@
+﻿numpy
+opencv-python
+Pillow
+scikit-learn
+PyYAML
+# 推荐使用 pysvn，如无法安装可用 svn 命令行
+pysvn; platform_system != 'Windows'  # Windows下建议用svn命令行
