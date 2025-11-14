@@ -1,4 +1,4 @@
 ﻿# ImageMatch 配置文件示例
-svn_url: "https://svn.example.com/repo/gallery"
+svn_url: "https://svn.tap4fun.com/svn/ArtCenter/Project_ArtRes/X1_ArtRes/X1_ArtRes_2.0/2.0_切图"
 gallery_path: "./gallery/"
 feature_store_path: "./feature_store/features.pkl"

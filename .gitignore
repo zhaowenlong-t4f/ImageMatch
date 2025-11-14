@@ -137,3 +137,6 @@ Thumbs.db
 *.pkl
 test.png
 .coverage
+
+# SVN-managed content
+gallery/

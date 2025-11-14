@@ -35,18 +35,20 @@ class FeatureStore:
         self.save()
 
     def rebuild_all(self, gallery_dir, extract_func=None):
-        """全量重建所有图库特征"""
+        """全量重建所有图库特征（递归遍历多级文件夹）"""
         if extract_func is None:
             raise ValueError('extract_func 必须提供')
         self.features = {}
         if not os.path.exists(gallery_dir):
             return
         count = 0
-        for fname in os.listdir(gallery_dir):
-            if fname.lower().endswith(('.jpg', '.jpeg', '.png', '.bmp')):
-                fpath = os.path.join(gallery_dir, fname)
-                self.features[fpath] = extract_func(fpath)
-                count += 1
+        # 递归遍历所有子目录
+        for root, dirs, files in os.walk(gallery_dir):
+            for fname in files:
+                if fname.lower().endswith(('.jpg', '.jpeg', '.png', '.bmp')):
+                    fpath = os.path.join(root, fname)
+                    self.features[fpath] = extract_func(fpath)
+                    count += 1
         self.save()
         print(f'特征重建完成: {count} 张图片')
 

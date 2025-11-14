@@ -1,7 +1,7 @@
 ﻿import argparse
 import os
 import yaml
-from matcher.feature import feature_match, extract_orb_features
+from matcher.feature import feature_match, extract_orb_features, calculate_similarity
 from feature_store.feature_store import FeatureStore
 from svn_sync.svn_sync import SvnSync
 
@@ -12,12 +12,14 @@ def load_config(config_path='config.yaml'):
         return yaml.safe_load(f)
 
 def load_gallery(gallery_dir):
+    """递归加载图库中所有图片（包括多级子文件夹）"""
     images = []
     if not os.path.exists(gallery_dir):
         return images
-    for fname in os.listdir(gallery_dir):
-        if fname.lower().endswith(('.jpg', '.jpeg', '.png', '.bmp')):
-            images.append(os.path.join(gallery_dir, fname))
+    for root, dirs, files in os.walk(gallery_dir):
+        for fname in files:
+            if fname.lower().endswith(('.jpg', '.jpeg', '.png', '.bmp')):
+                images.append(os.path.join(root, fname))
     return images
 
 def rebuild_features(gallery_dir, feature_store_path):
@@ -80,12 +82,34 @@ def main():
         print('  python main.py --rebuild-features')
         return
 
-    gallery_images = load_gallery(gallery_dir)
-    if not gallery_images:
-        print('❌ 图库为空！')
+    # 加载特征库
+    store = FeatureStore(feature_store_path)
+    store.load()
+    gallery_features = store.features
+    
+    if not gallery_features:
+        print('❌ 特征库为空！')
         return
 
-    results = feature_match(args.query, gallery_images, topk=args.topk)
+    # 提取查询图片的特征
+    _, query_features = extract_orb_features(args.query)
+    
+    if query_features is None:
+        print(f'❌ 错误: 无法读取查询图片 {args.query}')
+        return
+
+    # 计算与图库中所有图片的相似度
+    results = []
+    for gallery_path, gallery_feature in gallery_features.items():
+        if gallery_feature is None or gallery_feature[0] is None:
+            continue
+        # 获取存储的特征（是一个元组 (keypoints, descriptors)）
+        gallery_descriptor = gallery_feature[1] if isinstance(gallery_feature, tuple) else gallery_feature
+        similarity = calculate_similarity(query_features, gallery_descriptor)
+        results.append((gallery_path, similarity))
+    
+    results.sort(key=lambda x: x[1], reverse=True)
+    results = results[:args.topk]
 
     print('\n========== 匹配结果 ==========')
     for i, (path, score) in enumerate(results, 1):
